@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línea del tiempo de la inteligencia artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf8f5; --card:#fffdfa; --ink:#1b1a17; --ink-soft:#4a463f; --ink-faint:#7d776c;
+  --rule:#e4ddd2; --rule-soft:#efe9e0;
+  --debil:#2f5d62; --fuerte:#6b4e9e; --generativa:#b4532a; --ml:#1d6f42; --dl:#1f4e9c; --ctx:#8a7a66;
+  --shadow:0 1px 2px rgba(27,26,23,.05),0 8px 24px -12px rgba(27,26,23,.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+
+/* ---------- cabecera ---------- */
+header{padding:56px 0 28px;border-bottom:1px solid var(--rule)}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:clamp(30px,5.2vw,46px);
+  line-height:1.1;letter-spacing:-.02em;margin:.35em 0 .3em;max-width:22ch}
+.lede{font-size:16.5px;color:var(--ink-soft);max-width:62ch;margin:0}
+.meta{margin-top:22px;font-size:13px;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:6px 18px}
+
+/* ---------- controles ---------- */
+.controls{position:sticky;top:0;z-index:20;background:rgba(250,248,245,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);padding:14px 0 13px;margin-bottom:8px}
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ctrl-row + .ctrl-row{margin-top:9px}
+.ctrl-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:600;min-width:112px}
+.chip{border:1px solid var(--rule);background:var(--card);color:var(--ink-soft);
+  font:inherit;font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+.chip:hover{border-color:#cfc5b6}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,#999);flex:none}
+.chip[aria-pressed="true"]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.chip[aria-pressed="true"] .dot{background:#fff}
+.chip.plain[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.search{flex:1;min-width:170px;border:1px solid var(--rule);background:var(--card);border-radius:999px;
+  padding:6px 13px;font:inherit;font-size:13px;color:var(--ink)}
+.search:focus{outline:2px solid #cfc5b6;outline-offset:-1px}
+.count{font-size:12.5px;color:var(--ink-faint);margin-left:auto;white-space:nowrap}
+.reset{background:none;border:none;color:var(--ink-faint);font:inherit;font-size:12.5px;
+  text-decoration:underline;cursor:pointer;padding:0}
+
+/* ---------- línea del tiempo ---------- */
+.era{margin-top:40px}
+.era-head{display:flex;align-items:baseline;gap:14px;padding-bottom:10px;border-bottom:1.5px solid var(--ink)}
+.era-years{font-family:"Source Serif 4",serif;font-size:13px;font-weight:600;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;flex:none}
+.era-title{font-family:"Source Serif 4",serif;font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}
+.era-note{font-size:13.5px;color:var(--ink-soft);margin:12px 0 0;max-width:64ch}
+
+.rail{position:relative;margin-top:22px;padding-left:28px}
+.rail::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--rule)}
+
+.item{position:relative;margin-bottom:12px}
+.item::before{content:"";position:absolute;left:-27px;top:16px;width:11px;height:11px;border-radius:50%;
+  background:var(--paper);border:2.5px solid var(--c,var(--ctx));z-index:2}
+.item.open::before{background:var(--c,var(--ctx))}
+.item-btn{width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);
+  border-radius:11px;padding:13px 15px;cursor:pointer;font:inherit;color:inherit;
+  transition:.15s;box-shadow:var(--shadow);display:block}
+.item-btn:hover{border-color:#d6cbbb;transform:translateY(-1px)}
+.item.open .item-btn{border-color:var(--c,var(--ctx));border-radius:11px 11px 0 0}
+.year{font-family:"Source Serif 4",serif;font-weight:700;font-size:14px;color:var(--c,var(--ctx));
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hito{font-family:"Source Serif 4",serif;font-size:17.5px;font-weight:600;line-height:1.3;
+  letter-spacing:-.01em;margin:2px 0 5px}
+.sub{font-size:13.5px;color:var(--ink-soft);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tag{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  padding:2.5px 7px;border-radius:5px;background:color-mix(in srgb,var(--c,var(--ctx)) 11%,transparent);
+  color:var(--c,var(--ctx));border:1px solid color-mix(in srgb,var(--c,var(--ctx)) 25%,transparent)}
+.tag.app{background:#f3efe8;color:#6a6253;border-color:#e0d8ca}
+.detail{display:none;background:var(--card);border:1px solid var(--c,var(--ctx));border-top:none;
+  border-radius:0 0 11px 11px;padding:0 15px 15px;font-size:14px;color:var(--ink-soft)}
+.item.open .detail{display:block}
+.detail p{margin:0 0 9px}
+.detail p:last-child{margin-bottom:0}
+.detail .why{padding-top:11px;margin-top:3px;border-top:1px dashed var(--rule);font-size:13.5px}
+.detail .why b{color:var(--ink);font-weight:600}
+
+.empty{text-align:center;padding:48px 20px;color:var(--ink-faint);font-size:14.5px;display:none}
+
+/* ---------- leyenda y cierre ---------- */
+.legend{margin-top:56px;padding:24px;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.legend h2{font-family:"Source Serif 4",serif;font-size:17px;font-weight:600;margin:0 0 4px}
+.legend > p{font-size:13.5px;color:var(--ink-soft);margin:0 0 18px}
+.lg-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.lg{padding-left:12px;border-left:3px solid var(--c)}
+.lg h3{font-size:13.5px;font-weight:600;margin:0 0 3px;color:var(--c)}
+.lg p{font-size:13px;color:var(--ink-soft);margin:0}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-faint)}
+footer p{margin:0 0 7px;max-width:70ch}
+@media(max-width:620px){
+  .ctrl-label{min-width:100%;margin-bottom:-3px}
+  .count{margin-left:0;width:100%}
+  header{padding-top:36px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Ciberinteligencia y Análisis Predictivo de Amenazas · Actividad 1</div>
+  <h1>Ochenta años de inteligencia artificial</h1>
+  <p class="lede">Una línea del tiempo de los hitos que llevaron de una neurona dibujada en un papel en 1943
+  a los agentes autónomos que hoy escriben malware. Cada hito está clasificado por tipo de inteligencia
+  artificial y, cuando corresponde, por su aplicación en ciberseguridad.</p>
+  <p class="meta">
+    <span><b>41</b> hitos</span>
+    <span><b>5</b> tipos de IA</span>
+    <span><b>4</b> aplicaciones en ciberseguridad</span>
+    <span>Pulsa cualquier hito para leer por qué importa</span>
+  </p>
+</header>
+
+<div class="controls">
+  <div class="ctrl-row">
+    <span class="ctrl-label">Tipo de IA</span>
+    <button class="chip" data-f="tipo" data-v="debil" aria-pressed="false" style="--c:var(--debil)"><i class="dot"></i>IA débil</button>
+    <button class="chip" data-f="tipo" data-v="fuerte" aria-pressed="false" style="--c:var(--fuerte)"><i class="dot"></i>IA fuerte</button>
+    <button class="chip" data-f="tipo" data-v="generativa" aria-pressed="false" style="--c:var(--generativa)"><i class="dot"></i>IA generativa</button>
+    <button class="chip" data-f="tipo" data-v="ml" aria-pressed="false" style="--c:var(--ml)"><i class="dot"></i>Machine learning</button>
+    <button class="chip" data-f="tipo" data-v="dl" aria-pressed="false" style="--c:var(--dl)"><i class="dot"></i>Deep learning</button>
+    <button class="chip" data-f="tipo" data-v="ctx" aria-pressed="false" style="--c:var(--ctx)"><i class="dot"></i>Contexto y regulación</button>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">Ciberseguridad</span>
+    <button class="chip plain" data-f="app" data-v="malware" aria-pressed="false">Detección de malware</button>
+    <button class="chip plain" data-f="app" data-v="idsips" aria-pressed="false">Sistemas IDS/IPS</button>
+    <button class="chip plain" data-f="app" data-v="biometria" aria-pressed="false">Autenticación biométrica</button>
+    <button class="chip plain" data-f="app" data-v="predictivo" aria-pressed="false">Análisis predictivo</button>
+  </div>
+  <div class="ctrl-row">
+    <input class="search" id="q" type="search" placeholder="Buscar: Turing, deepfake, ATLAS, perceptrón…" autocomplete="off">
+    <span class="count" id="count"></span>
+    <button class="reset" id="reset">Quitar filtros</button>
+  </div>
+</div>
+
+<main id="tl"></main>
+<div class="empty" id="empty">Ningún hito coincide con esos filtros.</div>
+
+<section class="legend">
+  <h2>Los cinco tipos de IA que recorren esta línea</h2>
+  <p>La clasificación no es una escala de menos a más: son categorías que se solapan. Un sistema concreto
+  puede ser a la vez IA débil, machine learning y deep learning.</p>
+  <div class="lg-grid">
+    <div class="lg" style="--c:var(--debil)">
+      <h3>IA débil o estrecha</h3>
+      <p>Resuelve una tarea acotada sin comprender nada fuera de ella. Es toda la IA que existe hoy en
+      producción: un antivirus, un traductor, un IDS, un asistente de voz.</p>
+    </div>
+    <div class="lg" style="--c:var(--fuerte)">
+      <h3>IA fuerte o general</h3>
+      <p>Inteligencia equiparable a la humana, capaz de transferir lo aprendido a cualquier dominio.
+      Sigue siendo una hipótesis: no existe ningún sistema que la alcance.</p>
+    </div>
+    <div class="lg" style="--c:var(--generativa)">
+      <h3>IA generativa</h3>
+      <p>Produce contenido nuevo —texto, imagen, voz, código— a partir de patrones aprendidos.
+      Es la rama que ha puesto la IA en manos de cualquiera, y también de cualquier atacante.</p>
+    </div>
+    <div class="lg" style="--c:var(--ml)">
+      <h3>Machine learning</h3>
+      <p>Paradigma en el que el sistema infiere reglas a partir de datos en lugar de recibirlas escritas.
+      Es la técnica, no el nivel de capacidad.</p>
+    </div>
+    <div class="lg" style="--c:var(--dl)">
+      <h3>Deep learning</h3>
+      <p>Machine learning con redes neuronales de muchas capas, que aprenden por sí mismas qué
+      características importan. Es lo que hizo viable el salto de 2012 en adelante.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Sobre las fechas.</b> Cada hito se fecha por el año de su publicación, presentación pública o
+  entrada en aplicación. Los inviernos de la IA se expresan como intervalos porque fueron procesos, no
+  acontecimientos.</p>
+  <p><b>Elaboración propia</b> a partir de los temas de la asignatura y de fuentes citadas en el documento
+  que acompaña a esta línea del tiempo (Turing, 1950; MITRE, 2023; Reglamento (UE) 2024/1689; Reglamento
+  (UE) 2026/1744; informes de Sophos y Sumsub de 2026, entre otras).</p>
+</footer>
+
+</div>
+
+<script>
+const DATA=[
+ {era:"Fundamentos teóricos",years:"1943 – 1955",note:"Antes de que existiera la palabra «inteligencia artificial» ya existían sus dos ideas madre: que el razonamiento puede formalizarse y que una máquina podría imitarlo. Ninguno de estos hitos produjo un sistema útil; todos ellos definieron el terreno.",items:[
+  {y:"1943",t:"McCulloch y Pitts modelan la neurona artificial",tipo:["ml"],
+   s:"Un modelo matemático que describe la neurona como una unidad de umbral: recibe entradas, las pondera y dispara o no.",
+   d:"Warren McCulloch, neurofisiólogo, y Walter Pitts, lógico, demostraron que redes de estas unidades podían computar cualquier función lógica. No construyeron nada: escribieron el plano.",
+   w:"Es el antepasado directo de todas las redes neuronales que hoy clasifican malware o detectan anomalías en una red. Toda la rama conexionista de la IA arranca aquí."},
+  {y:"1950",t:"Turing publica «Computing Machinery and Intelligence»",tipo:["fuerte"],
+   s:"Turing sustituye la pregunta «¿pueden pensar las máquinas?» por una prueba operativa: el juego de imitación.",
+   d:"En lugar de definir el pensamiento, Turing propone un criterio observable: si un interrogador no distingue a la máquina de la persona, la discusión metafísica deja de ser necesaria.",
+   w:"Fundó el debate sobre la IA fuerte y, de paso, la idea de que la inteligencia se mide por el comportamiento externo. Setenta y seis años después seguimos discutiendo sobre su test cada vez que un chatbot resulta convincente."},
+  {y:"1951",t:"Minsky y Edmonds construyen SNARC",tipo:["ml"],
+   s:"La primera red neuronal artificial implementada en hardware, con válvulas y motores que ajustaban pesos de forma física.",
+   d:"SNARC simulaba cuarenta sinapsis y aprendía a recorrer un laberinto reforzando las conexiones que funcionaban.",
+   w:"Demostró que el aprendizaje por refuerzo de conexiones no era solo teoría. Fue la primera vez que una máquina ajustó sus propios parámetros."},
+  {y:"1955",t:"Se acuña el término «inteligencia artificial»",tipo:["fuerte"],
+   s:"John McCarthy lo escribe en la propuesta del taller de verano de Dartmouth, presentada en agosto de 1955.",
+   d:"La propuesta parte de una conjetura ambiciosa: que cualquier rasgo de la inteligencia puede describirse con tanta precisión que una máquina pueda simularlo.",
+   w:"El nombre nació cargado con la promesa de la IA fuerte. Esa ambición inicial explica buena parte de los ciclos de euforia y decepción que vinieron después."}]},
+
+ {era:"Nacimiento y primer optimismo",years:"1956 – 1973",note:"La IA se constituye como disciplina con una confianza desmedida en que el problema estaría resuelto en una generación. Los sistemas de esta etapa son simbólicos: reglas escritas por humanos, no patrones aprendidos.",items:[
+  {y:"1956",t:"El taller de Dartmouth funda la disciplina",tipo:["fuerte"],
+   s:"Dos meses de trabajo conjunto en el Dartmouth College que se consideran el acta de nacimiento de la IA.",
+   d:"Participaron McCarthy, Minsky, Shannon y Rochester, entre otros. De allí salieron la agenda de investigación y la comunidad que la sostendría durante décadas.",
+   w:"Es la fecha convencional del nacimiento de la IA. Todo lo anterior son fundamentos; todo lo posterior, desarrollo."},
+  {y:"1957",t:"Rosenblatt presenta el perceptrón",tipo:["ml"],
+   s:"El primer algoritmo de aprendizaje supervisado: ajusta pesos a partir de ejemplos etiquetados hasta separar dos clases.",
+   d:"Frank Rosenblatt lo implementó en el Mark I Perceptron, una máquina que aprendía a reconocer formas simples a partir de una retina de 400 fotocélulas.",
+   w:"Es el esqueleto conceptual de cualquier clasificador binario moderno: «malware o benigno», «conexión legítima o intrusión». El scoring de riesgo que estudiamos en la asignatura es un descendiente lejano de este algoritmo."},
+  {y:"1966",t:"ELIZA, el primer chatbot",tipo:["debil"],
+   s:"Weizenbaum programa un sistema que imita a un psicoterapeuta reformulando las frases del usuario.",
+   d:"ELIZA no entendía nada: aplicaba sustituciones de patrones sobre el texto de entrada. Su autor se alarmó al ver que los usuarios le atribuían comprensión y le confiaban intimidades.",
+   w:"Primera demostración del «efecto ELIZA»: atribuimos entendimiento a cualquier sistema que maneje lenguaje con fluidez. Es exactamente el sesgo que hoy explotan el phishing conversacional y el fraude con chatbots."},
+  {y:"1969",t:"«Perceptrons» expone los límites del modelo",tipo:["ml"],
+   s:"Minsky y Papert demuestran que un perceptrón de una capa no puede resolver problemas no separables linealmente, como el XOR.",
+   d:"El libro era matemáticamente correcto, pero se interpretó como una condena a toda la rama conexionista. La financiación de redes neuronales se desplomó.",
+   w:"Lección metodológica que conviene recordar: una limitación de una arquitectura concreta se leyó como una limitación del enfoque. El problema se resolvía apilando capas, algo que tardó diecisiete años en generalizarse."}]},
+
+ {era:"Inviernos y sistemas expertos",years:"1974 – 1993",note:"Dos crisis de financiación enmarcan la época en que la IA sí encontró un nicho comercial: los sistemas expertos. Y es también la época en que la ciberseguridad empieza a necesitar detección automática.",items:[
+  {y:"1974–1980",t:"Primer invierno de la IA",tipo:["ctx"],
+   s:"Los resultados no acompañan a las promesas y la financiación pública se retira en Estados Unidos y Reino Unido.",
+   d:"El informe Lighthill (1973) en Reino Unido fue determinante: concluyó que la IA no había cumplido sus objetivos y recomendó recortar el apoyo.",
+   w:"Explica un patrón que se repite: la IA avanza en dientes de sierra, y cada ciclo de expectativas infladas se paga con un período de desinversión."},
+  {y:"1976",t:"MYCIN y la era de los sistemas expertos",tipo:["debil"],
+   s:"Un sistema de reglas que diagnosticaba infecciones bacterianas con un acierto comparable al de los especialistas.",
+   d:"MYCIN encadenaba unas 600 reglas del tipo «si… entonces» extraídas de entrevistas con médicos, y podía explicar su razonamiento paso a paso.",
+   w:"Es el modelo de la IA simbólica: conocimiento escrito a mano, totalmente auditable. Esa transparencia es precisamente lo que hemos perdido con el deep learning, y es una de las tensiones centrales de la discusión ética actual."},
+  {y:"1986",t:"Se populariza la retropropagación",tipo:["dl"],
+   s:"Rumelhart, Hinton y Williams publican en Nature el algoritmo que permite entrenar redes de varias capas.",
+   d:"La retropropagación calcula cómo repartir el error entre todos los pesos de la red, lo que hace viable el aprendizaje en arquitecturas profundas.",
+   w:"Resolvió la objeción de 1969 y es, literalmente, el motor de entrenamiento de casi todo modelo de deep learning que existe hoy. Sin ella no hay AlexNet ni transformers."},
+  {y:"1987",t:"Denning formula el modelo de detección de intrusiones",tipo:["debil","ml"],app:["idsips"],
+   s:"Dorothy Denning propone detectar intrusiones midiendo desviaciones respecto a un perfil estadístico de comportamiento normal.",
+   d:"Su modelo es independiente del sistema, del tipo de ataque y del entorno: define sujetos, objetos, registros de auditoría y perfiles, y busca anomalías sobre ellos.",
+   w:"Es el origen conceptual de los IDS basados en anomalías y, con él, de todo el enfoque que estudiamos en el tema 5: definir la normalidad y vigilar lo que se sale de ella. Casi cuarenta años después, es la misma idea que sostiene un UEBA o un NGFW con IA."},
+  {y:"1987–1993",t:"Segundo invierno de la IA",tipo:["ctx"],
+   s:"El mercado de máquinas LISP se desploma y los sistemas expertos revelan su coste de mantenimiento.",
+   d:"Mantener miles de reglas escritas a mano resultaba caro y frágil: cada cambio en el dominio obligaba a reescribir la base de conocimiento.",
+   w:"El fracaso del enfoque simbólico por su coste de mantenimiento es lo que acabó dando la razón al aprendizaje a partir de datos. La IA no ganó por ser más lista, sino por escalar mejor."}]},
+
+ {era:"Aprendizaje automático y primeras victorias públicas",years:"1997 – 2011",note:"La IA deja de buscar inteligencia general y se concentra en resolver tareas concretas con datos y potencia de cálculo. Es el momento en que la ciberseguridad adopta el machine learning de forma operativa.",items:[
+  {y:"1997",t:"Deep Blue vence a Gary Kaspárov",tipo:["debil"],
+   s:"La máquina de IBM gana un match al campeón mundial de ajedrez.",
+   d:"Deep Blue no «entendía» el ajedrez: evaluaba unos 200 millones de posiciones por segundo con una función de evaluación afinada por grandes maestros.",
+   w:"Primera derrota simbólica del ser humano en un dominio asociado a la inteligencia. Y la primera gran lección sobre la IA débil: se puede superar al mejor humano en una tarea sin tener ni rastro de comprensión general."},
+  {y:"1997",t:"Hochreiter y Schmidhuber publican LSTM",tipo:["dl"],
+   s:"Una arquitectura recurrente capaz de retener información a lo largo de secuencias largas.",
+   d:"Las LSTM resuelven el problema del desvanecimiento del gradiente mediante compuertas que deciden qué recordar y qué olvidar.",
+   w:"Durante casi veinte años fue la herramienta estándar para datos secuenciales, y en ciberseguridad sigue siendo una referencia para analizar secuencias de eventos, flujos de red y trazas de ejecución."},
+  {y:"1999",t:"KDD Cup 99: el machine learning entra en la detección de intrusiones",tipo:["ml"],app:["idsips"],
+   s:"El conjunto de datos derivado de las evaluaciones DARPA de 1998 se convierte en el banco de pruebas de los IDS basados en aprendizaje.",
+   d:"Millones de conexiones etiquetadas como normales o como uno de cuatro tipos de ataque. Sus defectos —duplicados, distribución irreal— se estudian hoy como ejemplo de lo que un dataset de seguridad no debe ser.",
+   w:"Marca el momento en que detectar intrusiones pasa a plantearse como un problema de clasificación supervisada. También es la primera gran advertencia sobre la calidad del dato: un modelo entrenado sobre un dataset irreal da métricas excelentes y no sirve en producción."},
+  {y:"2002",t:"Los filtros bayesianos domestican el spam",tipo:["ml"],app:["malware"],
+   s:"El enfoque estadístico desplaza a las listas de reglas en el filtrado de correo, con tasas de acierto superiores al 99 %.",
+   d:"En lugar de buscar palabras prohibidas, el filtro aprende de los mensajes del propio usuario qué términos son indicativos de spam y actualiza sus probabilidades.",
+   w:"Fue el primer éxito masivo del machine learning en seguridad y el primer ejemplo de carrera armamentística algorítmica: los spammers empezaron a envenenar los filtros con texto legítimo. Esa dinámica —el adversario que se adapta al modelo— es lo que distingue la IA en seguridad de la IA en cualquier otro dominio."},
+  {y:"2006",t:"Hinton reactiva las redes profundas",tipo:["dl"],
+   s:"El preentrenamiento capa por capa hace entrenable una red profunda y devuelve el nombre «deep learning» a la conversación.",
+   d:"Las redes de creencia profunda mostraron que inicializar bien cada capa permitía entrenar arquitecturas que hasta entonces no convergían.",
+   w:"Puente entre el invierno conexionista y la explosión de 2012. A partir de aquí solo faltaban datos y GPU."},
+  {y:"2011",t:"Watson gana Jeopardy! y llegan los asistentes de voz",tipo:["debil"],
+   s:"El sistema de IBM vence a dos campeones humanos en un concurso de preguntas; Apple lanza Siri ese mismo año.",
+   d:"Watson combinaba búsqueda masiva, procesamiento de lenguaje y puntuación de hipótesis sobre cuatro terabytes de texto.",
+   w:"La IA entra en el bolsillo y en el salón. El procesamiento de lenguaje natural deja de ser académico, y con él se abre el camino al análisis automático de informes de amenazas que estudiamos en el tema 3."}]},
+
+ {era:"La revolución del deep learning",years:"2012 – 2021",note:"Tres ingredientes coinciden: datos masivos, GPU asequibles y arquitecturas que aprenden sus propias características. En diez años la IA pasa de prometer a funcionar, y la ciberseguridad se reconstruye alrededor de ella.",items:[
+  {y:"2012",t:"AlexNet gana ImageNet y abre la década",tipo:["dl"],
+   s:"Una red convolucional profunda reduce drásticamente el error en reconocimiento de imágenes y deja atrás a todos los métodos clásicos.",
+   d:"Krizhevsky, Sutskever y Hinton entrenaron la red sobre GPU, demostrando que el cuello de botella no era el algoritmo sino el cómputo disponible.",
+   w:"Es el punto de inflexión de toda la historia reciente. A partir de aquí la inversión privada se multiplica y el deep learning se convierte en la herramienta por defecto, también para clasificar binarios y detectar anomalías."},
+  {y:"2013",t:"word2vec convierte el lenguaje en vectores",tipo:["dl"],
+   s:"Las palabras pasan a representarse como vectores densos en los que la proximidad geométrica equivale a proximidad de significado.",
+   d:"El modelo aprende las representaciones a partir del contexto en que aparece cada palabra, sin etiquetas ni diccionarios.",
+   w:"Es la base de todo el NLP aplicado a amenazas: permite comparar informes, agrupar descripciones de incidentes o extraer IoC de texto no estructurado, que es justamente el objeto del tema 3."},
+  {y:"2014",t:"Goodfellow presenta las GAN",tipo:["generativa","dl"],
+   s:"Dos redes compiten —una genera, otra discrimina— y de esa competencia sale contenido sintético convincente.",
+   d:"El generador aprende a producir muestras que el discriminador no sabe distinguir de las reales; el discriminador aprende a detectarlas mejor. El equilibrio produce resultados cada vez más realistas.",
+   w:"Nace la IA generativa moderna y, con ella, el problema de autenticidad que hoy define el fraude de identidad. La misma arquitectura adversarial explica por qué cualquier detector puede ser derrotado por un generador que aprenda a esquivarlo."},
+  {y:"2013–2016",t:"El antivirus de nueva generación sustituye las firmas",tipo:["ml"],app:["malware"],
+   s:"Aparecen los motores de endpoint que clasifican ficheros por características aprendidas en lugar de compararlos con una base de firmas.",
+   d:"El modelo extrae miles de atributos estáticos y dinámicos del binario —cabeceras, entropía, llamadas al sistema, comportamiento en ejecución— y estima la probabilidad de que sea malicioso.",
+   w:"Es el cambio de paradigma que describe el tema 8: pasar de reconocer lo conocido a inferir lo desconocido. Sin él no hay defensa posible frente a malware de día cero ni frente a variantes polimórficas generadas al vuelo."},
+  {y:"2016",t:"AlphaGo vence a Lee Sedol",tipo:["dl","debil"],
+   s:"El sistema de DeepMind gana cuatro de cinco partidas de Go al mejor jugador del mundo, una década antes de lo previsto.",
+   d:"Combinaba redes neuronales profundas con búsqueda de Monte Carlo y aprendizaje por refuerzo jugando millones de partidas contra sí mismo.",
+   w:"Demostró que un sistema puede encontrar estrategias que ningún humano había considerado. Trasladado a seguridad, es la promesa y la amenaza del aprendizaje por refuerzo: un atacante automatizado puede descubrir rutas de ataque que ningún analista había modelado."},
+  {y:"2017",t:"«Attention is all you need»: nace el transformer",tipo:["dl","generativa"],
+   s:"Vaswani y su equipo sustituyen la recurrencia por un mecanismo de atención, lo que permite entrenar en paralelo a una escala inédita.",
+   d:"La atención pondera la relevancia de cada elemento de la secuencia respecto a todos los demás, sin procesarlos en orden.",
+   w:"Es la arquitectura sobre la que se construyen todos los modelos de lenguaje actuales. Si hay un único artículo que explica el mundo de 2026, es este."},
+  {y:"2017",t:"Aparecen los primeros deepfakes",tipo:["generativa","dl"],app:["biometria"],
+   s:"Se difunden los primeros vídeos con rostros sustituidos mediante redes neuronales, al alcance de un usuario con una GPU doméstica.",
+   d:"La técnica combina autocodificadores entrenados con imágenes de dos personas para intercambiar rasgos faciales fotograma a fotograma.",
+   w:"El momento en que la IA generativa se convierte en un problema de seguridad y no solo de investigación. Nueve años después, el fraude de identidad basado en deepfakes es una industria con servicios de suscripción."},
+  {y:"2017",t:"El reconocimiento facial con redes neuronales llega al móvil",tipo:["dl"],app:["biometria"],
+   s:"Apple sustituye el sensor de huella por un sistema de reconocimiento facial 3D ejecutado en un procesador neuronal dedicado.",
+   d:"El dispositivo proyecta una malla de puntos infrarrojos, construye un modelo de profundidad del rostro y lo compara localmente con la plantilla cifrada almacenada en el propio chip.",
+   w:"Normalizó la biometría como factor de autenticación cotidiano para cientos de millones de personas. Y planteó la pregunta que sigue abierta: una contraseña comprometida se cambia; un rostro filtrado, no."},
+  {y:"2018",t:"El RGPD entra en aplicación",tipo:["ctx"],app:["predictivo"],
+   s:"El Reglamento General de Protección de Datos es aplicable desde el 25 de mayo y su artículo 22 limita las decisiones totalmente automatizadas.",
+   d:"El artículo 22 reconoce el derecho a no ser objeto de decisiones basadas únicamente en tratamiento automatizado que produzcan efectos jurídicos o afecten significativamente a la persona, con excepciones tasadas y garantías como la intervención humana.",
+   w:"Primera vez que un ordenamiento impone límites efectivos al perfilado algorítmico. Cualquier sistema de scoring de riesgo que afecte a personas —no a activos— nace condicionado por este artículo."},
+  {y:"2018",t:"Amazon retira su IA de reclutamiento por sesgo de género",tipo:["ml"],
+   s:"Se hace público que el sistema penalizaba los currículos de mujeres y la compañía abandona el proyecto.",
+   d:"El modelo se había entrenado con una década de contrataciones propias, mayoritariamente masculinas, y aprendió a interpretar los indicios de que una candidata fuera mujer como señal negativa.",
+   w:"Es el caso que mejor explica el sesgo algorítmico: nadie programó una regla discriminatoria, el modelo la aprendió de un historial discriminatorio. Para mí es el argumento decisivo de por qué la auditoría de datos no es un trámite burocrático."},
+  {y:"2018",t:"GPT-1 y BERT inauguran el preentrenamiento masivo",tipo:["dl","generativa"],
+   s:"Dos modelos basados en transformers demuestran que preentrenar sobre texto sin etiquetar y luego ajustar supera a entrenar desde cero.",
+   d:"GPT aprende prediciendo la palabra siguiente; BERT, rellenando huecos en ambas direcciones. Ambos se adaptan después a tareas concretas con pocos datos etiquetados.",
+   w:"El preentrenamiento es lo que hace económicamente viable aplicar NLP a dominios con pocos datos etiquetados, como los informes de inteligencia de amenazas."},
+  {y:"2020",t:"GPT-3 y el aprendizaje con pocos ejemplos",tipo:["generativa","dl"],
+   s:"Un modelo de 175.000 millones de parámetros resuelve tareas nuevas con solo unos ejemplos en el propio enunciado.",
+   d:"La escala produjo una capacidad que no se había programado explícitamente: adaptarse a la tarea descrita en el prompt sin reentrenamiento.",
+   w:"Cambió la economía de la IA: ya no hace falta un modelo por problema. También es el punto en que redactar un correo de phishing impecable en cualquier idioma deja de requerir esfuerzo."},
+  {y:"2021",t:"MITRE publica ATLAS",tipo:["ctx"],app:["malware","predictivo"],
+   s:"Una matriz de tácticas y técnicas adversarias dirigidas específicamente contra sistemas de machine learning.",
+   d:"Inspirada en ATT&CK, documenta el envenenamiento de datos, los ataques adversariales, la evasión y la extracción de modelos a lo largo de todo el ciclo de vida del sistema de IA.",
+   w:"Reconocimiento institucional de que la IA no es solo una herramienta defensiva: es también una superficie de ataque. Es el marco que el tema 8 propone para razonar sobre la seguridad de nuestros propios modelos."}]},
+
+ {era:"IA generativa, regulación y adversarios automatizados",years:"2022 – 2026",note:"La IA se vuelve accesible a cualquiera, el legislador europeo responde con el primer marco integral del mundo y los atacantes incorporan agentes autónomos. Es el presente, y es donde la discusión ética deja de ser teórica.",items:[
+  {y:"2022",t:"ChatGPT abre la IA generativa al público",tipo:["generativa"],
+   s:"El 30 de noviembre OpenAI publica una interfaz conversacional sobre GPT-3.5 y la adopción se dispara en semanas.",
+   d:"La novedad no fue el modelo, sino la interfaz: cualquier persona sin conocimientos técnicos podía usarlo desde el primer minuto.",
+   w:"Es la fecha en que la IA pasa de ser un tema de especialistas a ser un asunto social. Todo el debate ético que esta actividad plantea —privacidad, empleo, dependencia, autoría— es posterior a este día."},
+  {y:"2023",t:"GPT-4 y los modelos multimodales",tipo:["generativa"],
+   s:"Los modelos empiezan a procesar texto e imagen de forma conjunta y a aprobar exámenes profesionales diseñados para humanos.",
+   d:"La multimodalidad amplía el rango de tareas automatizables y difumina la frontera entre analizar un documento, una captura de pantalla y una conversación.",
+   w:"Acelera la discusión sobre sustitución de empleo cualificado, porque por primera vez la automatización apunta a tareas de análisis y redacción, no a tareas manuales."},
+  {y:"2024",t:"Entra en vigor el Reglamento Europeo de IA",tipo:["ctx"],
+   s:"El Reglamento (UE) 2024/1689 entra en vigor el 1 de agosto y establece un calendario de aplicación escalonada.",
+   d:"Clasifica los sistemas por nivel de riesgo —inaceptable, alto, limitado y mínimo— e impone obligaciones proporcionadas a cada nivel, con la Oficina Europea de IA como estructura de gobernanza.",
+   w:"Primer marco integral del mundo. Que la UE legisle antes que nadie es una apuesta discutible, y vuelvo sobre ella en el análisis ético: proteger derechos tiene un coste competitivo que conviene nombrar en voz alta."},
+  {y:"2025",t:"Son aplicables las prácticas prohibidas y la alfabetización en IA",tipo:["ctx"],app:["biometria"],
+   s:"Desde el 2 de febrero rigen el artículo 5, que veta ciertos usos, y el artículo 4, que obliga a formar a quien opere sistemas de IA.",
+   d:"El artículo 5 prohíbe la puntuación social, la explotación de vulnerabilidades, el rastreo indiscriminado de imágenes faciales para crear bases de reconocimiento, la inferencia de emociones en el trabajo y la educación, la categorización biométrica de rasgos sensibles y, con excepciones muy tasadas, la identificación biométrica remota en tiempo real en espacios públicos con fines policiales.",
+   w:"Es la traducción jurídica de la vigilancia automatizada: la UE decide que hay usos que no se corrigen con garantías, sino que se prohíben. Me parece el acierto más claro del Reglamento."},
+  {y:"2026",t:"Aplicación general del Reglamento y transparencia obligatoria",tipo:["ctx"],
+   s:"El 2 de agosto el Reglamento pasa a ser de aplicación general, incluidas las obligaciones de transparencia del artículo 50.",
+   d:"A partir de esa fecha hay que informar de que se interactúa con una IA, del uso de reconocimiento de emociones y del carácter sintético de los contenidos generados; las autoridades nacionales y la Oficina de IA empiezan a aplicar el Reglamento.",
+   w:"Etiquetar el contenido sintético es la respuesta regulatoria directa a los deepfakes. Su eficacia real depende de que la obligación alcance a quien no tiene intención de cumplirla, que es justamente el atacante."},
+  {y:"2026",t:"El Ómnibus Digital aplaza las obligaciones de alto riesgo",tipo:["ctx"],
+   s:"El Reglamento (UE) 2026/1744, publicado el 24 de julio y en vigor desde el 27, retrasa los plazos de los sistemas de alto riesgo a diciembre de 2027 y agosto de 2028.",
+   d:"La modificación afectó a más de cuarenta artículos sin alterar el enfoque basado en riesgo ni la fecha general de aplicación del 2 de agosto de 2026.",
+   w:"Un dato incómodo y necesario para cualquier reflexión honesta: la propia UE ha tenido que relajar su calendario por presión de la industria y por la falta de normas armonizadas. Regular rápido y regular bien no siempre coinciden."},
+  {y:"2026",t:"Agentes autónomos al servicio del atacante",tipo:["generativa","debil"],app:["malware"],
+   s:"Los informes del año documentan el uso de IA agéntica para desarrollar, probar y adaptar código malicioso con mínima intervención humana.",
+   d:"El informe de seguridad de IA de Sophos describe el empleo de hasta doce agentes simultáneos para desarrollar y probar código malicioso contra soluciones de protección de endpoint, y señala el robo de identidades de IA —tokens y claves— como vector de acceso inicial principal.",
+   w:"La asimetría se invierte: automatizar el ataque sale más barato que automatizar la defensa, porque el atacante solo necesita acertar una vez. Es el argumento más fuerte a favor del análisis predictivo y, al mismo tiempo, el que más me preocupa."},
+  {y:"2026",t:"El fraude con deepfakes crece un 31 %",tipo:["generativa"],app:["biometria"],
+   s:"El informe de fraude de identidad de Sumsub, presentado el 17 de noviembre, sitúa la tasa global de fraude en el 1,6 % y los intentos con deepfake en aumento del 31 %.",
+   d:"El mismo estudio recoge que el 53 % de las empresas encuestadas detectó o sospechó incidentes relacionados con agentes de IA, pero solo el 37 % podía identificar quién había desplegado esos agentes y el 12 % tenía capacidad para suspenderlos.",
+   w:"La biometría se convierte en el campo de batalla: el rasgo que la hacía fuerte —ser inseparable de la persona— es el que la hace vulnerable cuando se puede sintetizar. Y el dato del 12 % dice algo más grave: hemos desplegado agentes que no sabemos parar."},
+  {y:"Pendiente",t:"La IA fuerte sigue sin existir",tipo:["fuerte"],
+   s:"Ningún sistema actual transfiere lo aprendido a dominios arbitrarios ni posee comprensión general. Setenta años después, la promesa de Dartmouth continúa abierta.",
+   d:"Los modelos de 2026 son estadísticamente muy competentes en tareas muy variadas, pero su capacidad sigue derivando de patrones presentes en los datos de entrenamiento, no de un entendimiento del mundo.",
+   w:"Cierro la línea del tiempo aquí a propósito. Casi todos los riesgos que analizo en este trabajo —sesgo, vigilancia, deepfakes, dependencia— provienen de IA débil, no de una hipotética superinteligencia. Centrar el debate ético en la IA fuerte es una forma cómoda de no hablar de los problemas que ya tenemos."}]}
+];
+
+const TIPO={debil:["IA débil","var(--debil)"],fuerte:["IA fuerte","var(--fuerte)"],
+ generativa:["IA generativa","var(--generativa)"],ml:["Machine learning","var(--ml)"],
+ dl:["Deep learning","var(--dl)"],ctx:["Contexto / regulación","var(--ctx)"]};
+const APP={malware:"Detección de malware",idsips:"IDS / IPS",biometria:"Biometría",predictivo:"Análisis predictivo"};
+
+const state={tipo:new Set(),app:new Set(),q:""};
+const tl=document.getElementById("tl");
+
+function build(){
+  let total=0,shown=0;
+  tl.innerHTML="";
+  DATA.forEach(era=>{
+    const vis=era.items.filter(it=>{
+      total++;
+      if(state.tipo.size && !it.tipo.some(t=>state.tipo.has(t))) return false;
+      if(state.app.size && !(it.app||[]).some(a=>state.app.has(a))) return false;
+      if(state.q){
+        const hay=(it.y+" "+it.t+" "+it.s+" "+it.d+" "+it.w).toLowerCase();
+        if(!hay.includes(state.q)) return false;
+      }
+      shown++; return true;
+    });
+    if(!vis.length) return;
+    const sec=document.createElement("section");
+    sec.className="era";
+    sec.innerHTML=`<div class="era-head"><span class="era-years">${era.years}</span>
+      <h2 class="era-title">${era.era}</h2></div><p class="era-note">${era.note}</p>
+      <div class="rail"></div>`;
+    const rail=sec.querySelector(".rail");
+    vis.forEach(it=>{
+      const col=TIPO[it.tipo[0]][1];
+      const art=document.createElement("article");
+      art.className="item"; art.style.setProperty("--c",col);
+      const tags=it.tipo.map(t=>`<span class="tag">${TIPO[t][0]}</span>`).join("")
+        +(it.app||[]).map(a=>`<span class="tag app">${APP[a]}</span>`).join("");
+      art.innerHTML=`<button class="item-btn" aria-expanded="false">
+          <span class="year">${it.y}</span>
+          <h3 class="hito">${it.t}</h3>
+          <p class="sub">${it.s}</p>
+          <div class="tags">${tags}</div>
+        </button>
+        <div class="detail"><p>${it.d}</p><p class="why"><b>Por qué importa:</b> ${it.w}</p></div>`;
+      const btn=art.querySelector("button");
+      btn.addEventListener("click",()=>{
+        const open=art.classList.toggle("open");
+        btn.setAttribute("aria-expanded",open?"true":"false");
+      });
+      rail.appendChild(art);
+    });
+    tl.appendChild(sec);
+  });
+  document.getElementById("count").textContent=
+    shown===total?`${total} hitos`:`${shown} de ${total} hitos`;
+  document.getElementById("empty").style.display=shown?"none":"block";
+}
+
+document.querySelectorAll(".chip").forEach(ch=>{
+  ch.addEventListener("click",()=>{
+    const f=ch.dataset.f,v=ch.dataset.v,on=ch.getAttribute("aria-pressed")==="true";
+    ch.setAttribute("aria-pressed",on?"false":"true");
+    on?state[f].delete(v):state[f].add(v);
+    build();
+  });
+});
+document.getElementById("q").addEventListener("input",e=>{
+  state.q=e.target.value.trim().toLowerCase(); build();
+});
+document.getElementById("reset").addEventListener("click",()=>{
+  state.tipo.clear(); state.app.clear(); state.q="";
+  document.getElementById("q").value="";
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  build();
+});
+build();
+</script>
+</body>
+</html>
